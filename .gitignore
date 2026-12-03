@@ -1,0 +1,32 @@
+# Build outputs
+target/
+**/target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+build/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs and local tooling
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+/.postman/
+/postman/
+
+# STS / Eclipse
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# Uploaded media & OS files
+uploads/
+**/uploads/
+*.log
+.DS_Store
+Thumbs.db

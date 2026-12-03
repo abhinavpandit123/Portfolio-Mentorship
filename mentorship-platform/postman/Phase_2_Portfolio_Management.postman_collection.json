@@ -1,0 +1,412 @@
+{
+	"info": {
+		"_postman_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+		"name": "Phase 2 - Portfolio Management (Modules 5, 6, 7)",
+		"description": "Postman collection for Module 5 (Portfolio Management), Module 6 (Portfolio File & Media Management), and Module 7 (Portfolio Project Management).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "jwtToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "portfolioId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "projectId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "fileId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "testEmail",
+			"value": "portfolio.owner@example.com",
+			"type": "string"
+		},
+		{
+			"key": "testPassword",
+			"value": "Password123!",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "00 - Auth Setup",
+			"item": [
+				{
+					"name": "Register Owner",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Portfolio Owner\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Login Owner & Save JWT",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+									"const data = pm.response.json();",
+									"if (data.accessToken) { pm.collectionVariables.set(\"jwtToken\", data.accessToken); }"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Module 5 - Portfolio Management",
+			"item": [
+				{
+					"name": "Create Portfolio",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+									"const data = pm.response.json();",
+									"pm.collectionVariables.set(\"portfolioId\", data.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Backend & Cloud Portfolio\",\n  \"description\": \"Collection of backend architecture and API projects.\",\n  \"category\": \"Software Engineering\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios"]
+						}
+					}
+				},
+				{
+					"name": "Get My Portfolios",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/me",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "me"]
+						}
+					}
+				},
+				{
+					"name": "View Portfolio By ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}"]
+						}
+					}
+				},
+				{
+					"name": "Update Portfolio",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "PUT",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Distributed Systems Portfolio\",\n  \"description\": \"Updated portfolio description.\",\n  \"category\": \"Cloud Architecture\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Module 6 - Portfolio File & Media Management",
+			"item": [
+				{
+					"name": "Upload File to Portfolio",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+									"const data = pm.response.json();",
+									"pm.collectionVariables.set(\"fileId\", data.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "POST",
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}/files",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}", "files"]
+						}
+					}
+				},
+				{
+					"name": "List Portfolio Files",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}/files",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}", "files"]
+						}
+					}
+				},
+				{
+					"name": "Download Portfolio File",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}/files/{{fileId}}/download",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}", "files", "{{fileId}}", "download"]
+						}
+					}
+				},
+				{
+					"name": "Delete Portfolio File",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}/files/{{fileId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}", "files", "{{fileId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Module 7 - Portfolio Project Management",
+			"item": [
+				{
+					"name": "Add Project to Portfolio",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+									"const data = pm.response.json();",
+									"pm.collectionVariables.set(\"projectId\", data.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Mentorship Platform API\",\n  \"description\": \"RESTful backend with JWT authentication and portfolio management.\",\n  \"toolsAndSkills\": \"Java 21, Spring Boot, PostgreSQL, Spring Security\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}/projects",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}", "projects"]
+						}
+					}
+				},
+				{
+					"name": "Attach Image/Document to Project",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "POST",
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}/projects/{{projectId}}/attachments",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}", "projects", "{{projectId}}", "attachments"]
+						}
+					}
+				},
+				{
+					"name": "List Portfolio Projects",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}/projects",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}", "projects"]
+						}
+					}
+				},
+				{
+					"name": "Update Project",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "PUT",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Mentorship Platform API v2\",\n  \"description\": \"Added file & media management and project attachments.\",\n  \"toolsAndSkills\": \"Java 21, Spring Boot, PostgreSQL, Docker\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}/projects/{{projectId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}", "projects", "{{projectId}}"]
+						}
+					}
+				},
+				{
+					"name": "Delete Project",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}/projects/{{projectId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}", "projects", "{{projectId}}"]
+						}
+					}
+				},
+				{
+					"name": "Delete Portfolio",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{jwtToken}}", "type": "string"}]
+						},
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/api/portfolios/{{portfolioId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "portfolios", "{{portfolioId}}"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
+
