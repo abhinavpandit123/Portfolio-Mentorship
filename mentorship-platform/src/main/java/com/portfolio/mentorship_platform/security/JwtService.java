@@ -49,7 +49,8 @@ public class JwtService {
 
         String username = extractUsername(token);
 
-        return username.equals(userDetails.getUsername())
+        return username != null
+                && username.equalsIgnoreCase(userDetails.getUsername())
                 && extractAllClaims(token).getExpiration()
                 .after(new Date());
     }
